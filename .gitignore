@@ -20,3 +20,9 @@ apps/web/playwright-report
 .cursor
 agent-transcripts
 *.canvas.tsx
+
+# Local-only files
+*.tsbuildinfo
+apps/web/public/homepage-directions.html
+tmp/homepage-directions.html
+apps/web/src/app/(platform)/preview/
