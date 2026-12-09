@@ -2,11 +2,17 @@ import type { CategoryPublic, PlanPublic, ProductPublic, TenantPublic } from "@v
 import { API_URL } from "@/lib/seo";
 import { parsePalette, type Palette } from "@/lib/palette";
 
+const mem = new Map<string, { exp: number; value: unknown }>();
+
 async function get<T>(path: string, revalidate: number): Promise<T | null> {
+  const hit = mem.get(path);
+  if (hit && hit.exp > Date.now()) return hit.value as T;
   try {
     const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    const value = (await res.json()) as T;
+    mem.set(path, { value, exp: Date.now() + Math.min(revalidate, 30) * 1000 });
+    return value;
   } catch {
     return null;
   }
@@ -16,14 +22,18 @@ export const PLATFORM_CONFIG_TAG = "platform-config";
 
 /** Admin-chosen palette is cached at the Next fetch layer; keep the root render fallback quick if the API is unavailable. */
 export async function getPalette(): Promise<Palette | null> {
+  const cached = mem.get("/api/tenants/config#palette");
+  if (cached && cached.exp > Date.now()) return cached.value as Palette | null;
   try {
     const res = await fetch(`${API_URL}/api/tenants/config`, {
       next: { revalidate: 300, tags: [PLATFORM_CONFIG_TAG] },
-      signal: AbortSignal.timeout(1000),
+      signal: AbortSignal.timeout(800),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { palette?: unknown };
-    return parsePalette(data.palette ?? null);
+    const palette = parsePalette(data.palette ?? null);
+    mem.set("/api/tenants/config#palette", { value: palette, exp: Date.now() + 30_000 });
+    return palette;
   } catch {
     return null;
   }

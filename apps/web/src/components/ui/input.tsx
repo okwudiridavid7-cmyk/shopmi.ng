@@ -3,7 +3,7 @@
 import { InputHTMLAttributes, TextareaHTMLAttributes, forwardRef } from "react";
 
 const fieldBase =
-  "w-full rounded-md border border-border bg-card px-token-3 py-token-2 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:border-accent-strong focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60";
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -33,7 +33,7 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={`block space-y-token-1 text-sm text-foreground ${className}`}
+      className={`ui-field block space-y-1.5 text-sm text-foreground ${className}`}
     >
       {children}
     </label>

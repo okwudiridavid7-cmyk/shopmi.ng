@@ -533,6 +533,25 @@ export async function fulfillDomainPayment(
   return true;
 }
 
+/** Close failed Paystack domain checkouts so the domain can be purchased again. */
+export async function failDomainPayment(reference: string): Promise<boolean> {
+  const payment = await prisma.domainPayment.findUnique({
+    where: { paystackReference: reference },
+    include: { registeredDomain: true },
+  });
+  if (!payment || payment.status !== "pending") return false;
+  const claimed = await prisma.domainPayment.updateMany({
+    where: { id: payment.id, status: "pending" },
+    data: { status: "failed" },
+  });
+  if (!claimed.count || payment.kind !== "register") return !!claimed.count;
+  await prisma.registeredDomain.updateMany({
+    where: { id: payment.registeredDomainId, status: "pending_payment" },
+    data: { status: "cancelled" },
+  });
+  return true;
+}
+
 /** Check Paystack directly (for the redirect back) in case the webhook hasn't landed. */
 export async function verifyDomainPayment(tenantId: string, reference: string) {
   const payment = await prisma.domainPayment.findUnique({

@@ -68,7 +68,7 @@
 
 /*
   Design tokens - Shopmi.ng
-  Brand orange: #ff822e. Light + dark fintech palettes.
+  Shopmi green: #138257. Light + dark marketplace palettes.
 */
 
 :root {
@@ -103,16 +103,16 @@
   --color-border: #e4e4e7;
   --color-card: #ffffff;
   --color-card-foreground: #111113;
-  --color-accent: #ff822e;
-  /* Fills behind white text and orange words - bright accent fails contrast there. */
-  --color-accent-strong: #c2530a;
+  --color-accent: #138257;
+  /* The brand green passes contrast with white for primary actions and links. */
+  --color-accent-strong: #138257;
   --color-accent-foreground: #ffffff;
-  /* Dark copy on large bright accent fills (CTA band, arrow badges). */
-  --color-accent-ink: #141414;
-  --color-accent-soft: rgb(255 130 46 / 0.1);
-  --color-accent-deep: #e56a14;
-  --color-accent-on-dark: #ff822e;
-  --color-ring: #ff822e;
+  /* White copy on green primary fills (CTA band, buttons and badges). */
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgb(19 130 87 / 0.1);
+  --color-accent-deep: #11764e;
+  --color-accent-on-dark: #56aa84;
+  --color-ring: #138257;
   --color-warning: #d97706;
   --color-warning-foreground: #ffffff;
   --color-warning-muted: rgb(217 119 6 / 0.1);
@@ -134,11 +134,11 @@
 
   /* Auth transition overlay - high contrast in both themes */
   --auth-overlay-bg: rgb(255 255 255 / 0.94);
-  --auth-overlay-glow: rgb(255 130 46 / 0.2);
+  --auth-overlay-glow: rgb(19 130 87 / 0.2);
   --auth-overlay-grid: rgb(15 23 42 / 0.07);
   --auth-overlay-title: #0a0a0b;
   --auth-overlay-muted: #52525b;
-  --auth-overlay-accent: #e56a14;
+  --auth-overlay-accent: #138257;
   --auth-overlay-rule: rgb(15 23 42 / 0.12);
 }
 
@@ -167,12 +167,12 @@
   --color-border: rgb(255 255 255 / 0.06);
   --color-card: #17171a;
   --color-card-foreground: #f5f5f7;
-  --color-accent: #ff822e;
+  --color-accent: #138257;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: rgb(255 130 46 / 0.15);
-  --color-accent-deep: #ff944d;
-  --color-accent-on-dark: #ff944d;
-  --color-ring: #ff944d;
+  --color-accent-soft: rgb(19 130 87 / 0.15);
+  --color-accent-deep: #56aa84;
+  --color-accent-on-dark: #56aa84;
+  --color-ring: #56aa84;
   --color-warning: #f59e0b;
   --color-warning-foreground: #0a0a0b;
   --color-warning-muted: rgb(245 158 11 / 0.15);
@@ -189,39 +189,36 @@
   --shell-search-bg: #1c1c1f;
 
   --auth-overlay-bg: rgb(10 10 11 / 0.94);
-  --auth-overlay-glow: rgb(255 130 46 / 0.22);
+  --auth-overlay-glow: rgb(19 130 87 / 0.22);
   --auth-overlay-grid: rgb(255 255 255 / 0.06);
   --auth-overlay-title: #f5f5f7;
   --auth-overlay-muted: #a1a1aa;
-  --auth-overlay-accent: #ff944d;
+  --auth-overlay-accent: #56aa84;
   --auth-overlay-rule: rgb(255 255 255 / 0.12);
 }
 
-/*
-  Dashboards (seller, buyer, admin) share one palette: a warm near-black "ink"
-  anchor for filled surfaces, brand orange as the highlight.
-*/
+/* Dashboards share a Shopmi green anchor with lime highlights. */
 [data-shell="seller"],
 [data-shell="buyer"],
 [data-shell="admin"] {
-  --shell-accent: var(--color-accent-strong);
-  --shell-accent-foreground: #ffffff;
+  --shell-accent: #b8df65;
+  --shell-accent-foreground: #173b2b;
   --shell-bar: transparent;
-  --color-accent: #ff822e;
-  --color-accent-strong: #c2530a;
+  --color-accent: #138257;
+  --color-accent-strong: #138257;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: rgb(255 130 46 / 0.12);
-  --color-ring: #ff822e;
+  --color-accent-soft: rgb(184 223 101 / 0.22);
+  --color-ring: #138257;
 
-  --color-ink: #1c1714;
+  --color-ink: #138257;
   --color-ink-foreground: #ffffff;
-  --color-ink-muted: rgb(255 255 255 / 0.62);
-  --color-ink-soft: rgb(255 255 255 / 0.08);
-  --color-ink-border: rgb(255 255 255 / 0.09);
-  --dash-canvas: #f4f3f1;
-  --dash-tint: #fff1e6;
-  --chart-bar: #1c1714;
-  --chart-track: #eeebe8;
+  --color-ink-muted: rgb(255 255 255 / 0.72);
+  --color-ink-soft: rgb(255 255 255 / 0.12);
+  --color-ink-border: rgb(255 255 255 / 0.16);
+  --dash-canvas: #f1f6f1;
+  --dash-tint: #e9f3d8;
+  --chart-bar: #138257;
+  --chart-track: #e4ece5;
 }
 
 .dark[data-shell="seller"],
@@ -230,20 +227,20 @@
 .dark [data-shell="buyer"],
 .dark[data-shell="admin"],
 .dark [data-shell="admin"] {
-  --shell-accent: #ff944d;
-  --shell-accent-foreground: #0a0a0b;
-  --color-accent: #ff822e;
+  --shell-accent: #b8df65;
+  --shell-accent-foreground: #173b2b;
+  --color-accent: #138257;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: rgb(255 130 46 / 0.15);
-  --color-accent-on-dark: #ff944d;
-  --color-ring: #ff944d;
+  --color-accent-soft: rgb(184 223 101 / 0.2);
+  --color-accent-on-dark: #b8df65;
+  --color-ring: #b8df65;
 
-  --color-ink: #1f1813;
-  --color-ink-border: rgb(255 255 255 / 0.07);
-  --dash-canvas: #0a0a0b;
-  --dash-tint: rgb(255 130 46 / 0.08);
-  --chart-bar: #e8ddd3;
-  --chart-track: #26262a;
+  --color-ink: #0e5d40;
+  --color-ink-border: rgb(255 255 255 / 0.16);
+  --dash-canvas: #10251b;
+  --dash-tint: rgb(184 223 101 / 0.12);
+  --chart-bar: #b8df65;
+  --chart-track: #264437;
 }
 
 [data-shell="shop"] {
@@ -256,13 +253,13 @@
   store theme rules below still apply each seller's brand colour.
 */
 [data-shell="shop"] {
-  --color-accent: #ff822e;
-  --color-accent-strong: #c2530a;
+  --color-accent: #138257;
+  --color-accent-strong: #138257;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: rgb(255 130 46 / 0.1);
-  --color-accent-deep: #e56a14;
-  --color-accent-on-dark: #ff822e;
-  --color-ring: #ff822e;
+  --color-accent-soft: rgb(19 130 87 / 0.1);
+  --color-accent-deep: #11764e;
+  --color-accent-on-dark: #56aa84;
+  --color-ring: #138257;
 }
 html:not(.dark) [data-shell="shop"] {
   --color-foreground: #111113;
@@ -270,10 +267,10 @@ html:not(.dark) [data-shell="shop"] {
   --color-muted: #f4f4f5;
 }
 .dark [data-shell="shop"] {
-  --color-accent-soft: rgb(255 130 46 / 0.15);
-  --color-accent-deep: #ff944d;
-  --color-accent-on-dark: #ff944d;
-  --color-ring: #ff944d;
+  --color-accent-soft: rgb(19 130 87 / 0.15);
+  --color-accent-deep: #56aa84;
+  --color-accent-on-dark: #56aa84;
+  --color-ring: #56aa84;
 }
 
 /*
@@ -459,6 +456,32 @@ html:not(.dark) [data-store-theme="pop"] {
       opacity: 1;
       transform: none;
     }
+  }
+
+  @keyframes nav-progress {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(400%);
+    }
+  }
+
+  .animate-nav-progress {
+    animation: nav-progress 1.1s ease-in-out infinite;
+  }
+
+  @keyframes auth-welcome-bar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .animate-auth-welcome-bar {
+    animation: auth-welcome-bar linear forwards;
   }
 
   @keyframes fade-in {

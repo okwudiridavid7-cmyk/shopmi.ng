@@ -96,7 +96,7 @@ export const env = {
   go54ApiKey: process.env.GO54_API_KEY ?? "",
   go54ApiUrl:
     process.env.GO54_API_URL ||
-    "https://www.whogohost.com/host/modules/addons/DomainsReseller/api/index.php",
+    "https://whogohost.com/host/modules/addons/DomainsReseller/api/index.php",
   /** Nameservers set on new registrations; must be the registrar's DNS so records can be managed via the API. */
   go54Nameservers: (process.env.GO54_NAMESERVERS || "nsa.whogohost.com,nsb.whogohost.com")
     .split(",")

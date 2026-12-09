@@ -29,7 +29,7 @@ import {
 } from "@/hooks/use-seller";
 
 type VerifyResponse = {
-  paymentStatus: "pending" | "paid" | "failed";
+  paymentStatus: "pending" | "paid" | "failed" | "expired" | "refunded";
   kind: string;
   domain: string;
   domainStatus: OwnedDomain["status"];
@@ -67,8 +67,10 @@ function usePaymentReturn() {
                 : "We're registering it now. We'll email you when it's ready.",
             tone: "success",
           });
-        } else if (res.paymentStatus === "failed") {
+        } else if (res.paymentStatus === "failed" || res.paymentStatus === "expired") {
           toast({ title: "Payment failed", description: "You haven't been charged for this domain.", tone: "danger" });
+        } else if (res.paymentStatus === "refunded") {
+          toast({ title: "Payment refunded", description: "The domain could not be registered, so your payment was refunded.", tone: "warning" });
         } else {
           toast({
             title: "Payment not confirmed yet",

@@ -73,10 +73,10 @@ export default function SellerWebsitePage() {
 
   const [logoBuilder, setLogoBuilder] = useState<LogoBuilderValue>({
     iconId: "store",
-    color: "#1a5f4a",
+    color: "#138257",
     fontPairId: "modern",
   });
-  const [primaryColor, setPrimaryColor] = useState("#1a5f4a");
+  const [primaryColor, setPrimaryColor] = useState("#138257");
   const [accentColor, setAccentColor] = useState("");
 
   const [termsText, setTermsText] = useState("");
@@ -139,7 +139,7 @@ export default function SellerWebsitePage() {
 
   useEffect(() => {
     if (brandingQ.data) {
-      setPrimaryColor(brandingQ.data.primaryColor || "#1a5f4a");
+      setPrimaryColor(brandingQ.data.primaryColor || "#138257");
       setAccentColor(brandingQ.data.accentColor || "");
       const lb = brandingQ.data.logoBuilder;
       if (lb?.iconId && lb.color && lb.fontPairId) {

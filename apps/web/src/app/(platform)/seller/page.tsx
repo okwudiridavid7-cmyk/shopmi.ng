@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   Check,
+  ChevronRight,
   CreditCard,
   ExternalLink,
   Package,
@@ -12,7 +14,6 @@ import {
   Settings,
   ShoppingBag,
   Store,
-  X,
 } from "lucide-react";
 import {
   AdminHero,
@@ -37,27 +38,22 @@ import {
   useSellerPlan,
   useSellerTodaySummary,
 } from "@/hooks/use-seller";
-import Link from "next/link";
+import { SellerSetupModal } from "@/components/dashboard/seller-setup-modal";
+
+type SetupTaskId = "shop" | "business" | "branding" | "product";
+type SetupTask = { id: SetupTaskId; title: string; description: string; href: string; complete: boolean };
 
 export default function SellerOverviewPage() {
   const { user } = useAuth();
   const [period, setPeriod] = useState<AdminPeriod>("month");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [setupModalOpen, setSetupModalOpen] = useState(false);
-  useEffect(() => {
-    if (!setupModalOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSetupModalOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [setupModalOpen]);
+  const [activeSetupTask, setActiveSetupTask] = useState<SetupTaskId | null>(null);
   const analytics = useSellerAnalytics(period, selectedDay);
   const todayAnalytics = useSellerTodaySummary();
   const plan = useSellerPlan();
   const setup = useQuery({
     queryKey: ["seller", "setup"],
-    queryFn: () => apiFetch<{ progress: number; tasks: { id: string; title: string; description: string; href: string; complete: boolean }[] }>("/api/seller/setup"),
+    queryFn: () => apiFetch<{ progress: number; tasks: SetupTask[] }>("/api/seller/setup"),
   });
 
   const a = analytics.data;
@@ -117,27 +113,22 @@ export default function SellerOverviewPage() {
               </div>
               <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Shop setup</p><h2 className="mt-1 text-lg font-semibold text-foreground">Finish setting up your shop</h2><p className="mt-1 text-sm text-muted-foreground">Add your business details, branding, and first product to get ready for customers.</p></div>
             </div>
-            <button type="button" onClick={() => setSetupModalOpen(true)} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">Continue <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" disabled={!setup.data?.tasks.some((item) => !item.complete)} onClick={() => { const task = setup.data?.tasks.find((item) => !item.complete); if (task) setActiveSetupTask(task.id); }} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-sm transition hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">Continue <ArrowRight className="h-4 w-4" /></button>
+          </div>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            {(setup.data?.tasks ?? []).map((task) => {
+              const Icon = task.id === "business" ? BriefcaseBusiness : task.id === "branding" ? Palette : task.id === "product" ? Package : Store;
+              const contents = <><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${task.complete ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-accent/10 text-accent"}`}>{task.complete ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-foreground">{task.title}</span><span className="mt-1 block line-clamp-2 text-xs leading-5 text-muted-foreground">{task.description}</span></span>{!task.complete && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}</>;
+              return task.complete
+                ? <div key={task.id} aria-label={`${task.title}, complete`} className="flex items-center gap-3 rounded-xl border border-emerald-500/15 bg-card/70 p-3">{contents}</div>
+                : <button key={task.id} type="button" onClick={() => setActiveSetupTask(task.id)} className="group flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card/80 p-3 text-left transition hover:border-accent/40 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{contents}</button>;
+            })}
           </div>
         </section>
       )}
-      {setupModalOpen && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-zinc-950/60 p-3 backdrop-blur-sm sm:p-6" onClick={() => setSetupModalOpen(false)}>
-          <section role="dialog" aria-modal="true" aria-labelledby="setup-modal-title" className="grid max-h-[92dvh] w-full max-w-4xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl md:grid-cols-[0.8fr_1.2fr]" onClick={(event) => event.stopPropagation()}>
-            <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-900 to-zinc-950 p-6 text-white sm:p-8">
-              <div className="pointer-events-none absolute -right-20 -top-16 h-64 w-64 rounded-full border-[32px] border-white/5" />
-              <div className="relative"><p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">Your shop, your pace</p><h2 id="setup-modal-title" className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">A few details make your shop ready to sell.</h2><p className="mt-3 text-sm leading-6 text-white/75">Choose any step to continue. You can finish them in whatever order works for you.</p></div>
-              <div className="relative mt-8 flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4"><div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#6ee7b7 ${setupPercent * 3.6}deg, rgba(255,255,255,.16) 0deg)` }}><div className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full bg-emerald-900 text-sm font-bold tabular-nums">{setupPercent}%</div></div><div><p className="font-semibold">Setup progress</p><p className="mt-1 text-xs text-white/65">{(setup.data?.tasks ?? []).filter((task) => task.complete).length} of {(setup.data?.tasks ?? []).length} steps complete</p></div></div>
-            </div>
-            <div className="flex min-h-0 flex-col">
-              <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 sm:px-7 sm:py-5"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Next steps</p><p className="mt-1 text-sm text-muted-foreground">Select a step to jump straight in.</p></div><button type="button" aria-label="Close setup steps" onClick={() => setSetupModalOpen(false)} className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"><X className="h-5 w-5" /></button></div>
-              <div className="min-h-0 space-y-2 overflow-y-auto p-4 sm:p-6">{(setup.data?.tasks ?? []).map((task, index) => <Link key={task.id} href={task.href} onClick={() => setSetupModalOpen(false)} className={`group flex items-center gap-4 rounded-2xl border p-4 transition ${task.complete ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/20" : "border-border bg-card hover:border-emerald-500/50 hover:bg-emerald-500/5"}`}><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-bold ${task.complete ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground group-hover:bg-emerald-700 group-hover:text-white"}`}>{task.complete ? <Check className="h-5 w-5" /> : String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><span className={`font-semibold ${task.complete ? "text-emerald-800 dark:text-emerald-300" : "text-foreground"}`}>{task.title}</span>{task.complete && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">Complete</span>}</span><span className="mt-1 block text-sm leading-5 text-muted-foreground">{task.description}</span></span>{task.complete ? <Check className="h-4 w-4 shrink-0 text-emerald-700" /> : <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-emerald-700" />}</Link>)}</div>
-              <div className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-7">{(setup.data?.tasks ?? []).filter((task) => !task.complete).length} steps remaining · Your progress is saved as you go.</div>
-            </div>
-          </section>
-        </div>
-      )}
+      {activeSetupTask && <SellerSetupModal initialTaskId={activeSetupTask} onClose={() => setActiveSetupTask(null)} />}
       <AdminHero
+        tourTarget="seller-overview"
         firstName={firstName}
         subtitle="Here's what's happening in your shop today."
         badges={[

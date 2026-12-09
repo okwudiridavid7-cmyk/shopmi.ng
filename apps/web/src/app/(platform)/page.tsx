@@ -1,8 +1,7 @@
 import type { PlanPublic } from "@vendors/shared-types";
+import dynamic from "next/dynamic";
 import { HomeHero } from "@/components/marketing/home-hero";
 import { JsonLd } from "@/components/json-ld";
-import { Cta69 } from "@/components/ui/cta69";
-import ScrollFAQAccordion from "@/components/ui/scroll-faqaccordion";
 import {
   faqJsonLd,
   Section,
@@ -16,8 +15,25 @@ import {
   PricingTeaser,
   TrustStrip,
 } from "@/components/marketing/home-sections";
-import { ThingsSoldSection } from "@/components/marketing/things-sold-section";
-import { ReplacesSection, ThemesShowcase } from "@/components/marketing/sections";
+import { ReplacesSection } from "@/components/marketing/sections";
+
+const ThingsSoldSection = dynamic(
+  () =>
+    import("@/components/marketing/things-sold-section").then((m) => m.ThingsSoldSection),
+  { ssr: true }
+);
+const ThemesShowcase = dynamic(
+  () => import("@/components/marketing/sections").then((m) => m.ThemesShowcase),
+  { ssr: true }
+);
+const ScrollFAQAccordion = dynamic(
+  () => import("@/components/ui/scroll-faqaccordion"),
+  { ssr: true }
+);
+const Cta69 = dynamic(
+  () => import("@/components/ui/cta69").then((m) => m.Cta69),
+  { ssr: true }
+);
 import {
   cheapestPaidPlan,
   getPlans,

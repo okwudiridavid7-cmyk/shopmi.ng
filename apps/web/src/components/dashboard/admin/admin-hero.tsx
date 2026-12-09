@@ -19,6 +19,8 @@ type Props = {
   onSelectedDayChange?: (day: string | null) => void;
   /** Hide the default Administrator role badge when custom badges provided. */
   roleBadge?: string;
+  /** Optional anchor for product walkthroughs. */
+  tourTarget?: string;
 };
 
 function timeOfDay(hour: number): "morning" | "afternoon" | "evening" {
@@ -94,6 +96,7 @@ export function AdminHero({
   selectedDay = null,
   onSelectedDayChange,
   roleBadge = "Administrator",
+  tourTarget,
 }: Props) {
   const [now, setNow] = useState(() => new Date());
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -143,7 +146,7 @@ export function AdminHero({
 
   return (
     <div className="space-y-4">
-      <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-ink px-5 py-6 text-white sm:px-8 sm:py-8">
+      <section data-tour={tourTarget} className="relative isolate overflow-hidden rounded-[1.5rem] bg-ink px-5 py-6 text-white sm:px-8 sm:py-8">
         <div
           className="pointer-events-none absolute -left-24 -top-32 -z-10 h-72 w-72 rounded-full bg-accent opacity-[0.16] blur-3xl"
           aria-hidden
@@ -242,7 +245,7 @@ function HeroBurst({ className }: { className?: string }) {
   );
 }
 
-/** Stat card shown under the hero. `featured` fills it with the brand orange. */
+/** Stat card shown under the hero. `featured` fills it with the primary brand colour. */
 export function AdminHeroMetric({
   label,
   value,

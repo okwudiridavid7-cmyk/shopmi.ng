@@ -1,100 +1,62 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-
-type Phase = "idle" | "start" | "loading" | "finishing";
-
-const GIVE_UP_MS = 20_000;
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 /**
- * Thin top bar shown from the moment an internal link is clicked until the
- * next route renders, so slow page loads never look like a dead click.
+ * Instant click feedback: start a thin bar as soon as an in-app link is
+ * clicked, instead of waiting for the destination RSC payload.
  */
 export function NavigationProgress() {
-  return (
-    <Suspense fallback={null}>
-      <ProgressBar />
-    </Suspense>
-  );
-}
-
-function ProgressBar() {
   const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const [phase, setPhase] = useState<Phase>("idle");
-  const phaseRef = useRef<Phase>("idle");
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  const go = (next: Phase) => {
-    phaseRef.current = next;
-    setPhase(next);
-  };
-
-  const clearTimers = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-
-  const finish = () => {
-    if (phaseRef.current === "idle" || phaseRef.current === "finishing") return;
-    clearTimers();
-    go("finishing");
-    timers.current.push(setTimeout(() => go("idle"), 450));
-  };
+  const [active, setActive] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    finish();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, search]);
+    setActive(false);
+    if (timer.current) clearTimeout(timer.current);
+  }, [pathname]);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const anchor = (e.target as Element | null)?.closest?.("a[href]");
-      if (!(anchor instanceof HTMLAnchorElement)) return;
-      if (anchor.target && anchor.target !== "_self") return;
-      if (anchor.hasAttribute("download")) return;
-      const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-
-      clearTimers();
-      go("start");
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (phaseRef.current === "start") go("loading");
-        })
-      );
-      timers.current.push(setTimeout(finish, GIVE_UP_MS));
-    };
+    function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest("a");
+      if (!a) return;
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+        return;
+      }
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+      try {
+        const url = new URL(href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) {
+          return;
+        }
+      } catch {
+        return;
+      }
+      setActive(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setActive(false), 8000);
+    }
     document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("click", onClick, true);
-      clearTimers();
+      if (timer.current) clearTimeout(timer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (phase === "idle") return null;
-
-  const width = phase === "start" ? "0%" : phase === "loading" ? "85%" : "100%";
-  const transition =
-    phase === "start"
-      ? "none"
-      : phase === "loading"
-        ? "width 8s cubic-bezier(0.1, 0.7, 0.2, 1)"
-        : "width 200ms ease-out, opacity 250ms ease 200ms";
+  if (!active) return null;
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-0.5 overflow-hidden bg-transparent"
     >
-      <div
-        className="h-full bg-accent-strong shadow-[0_0_8px_var(--color-accent)]"
-        style={{ width, transition, opacity: phase === "finishing" ? 0 : 1 }}
-      />
+      <div className="h-full w-1/3 animate-nav-progress bg-accent" />
     </div>
   );
 }

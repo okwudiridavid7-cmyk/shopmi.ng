@@ -30,6 +30,7 @@ export const PLATFORM_ONLY_PREFIXES = [
   "/cookies",
   "/invite",
   "/verify-email",
+  "/preview",
 ] as const;
 
 export function getHostname(host: string): string {

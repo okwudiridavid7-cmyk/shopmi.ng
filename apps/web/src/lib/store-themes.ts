@@ -32,8 +32,8 @@ export const STORE_THEMES: StoreThemeMeta[] = [
     description:
       "Brand-coloured header, banner carousel, promo rows and a filterable catalogue.",
     bestFor: ["Any shop"],
-    swatches: ["#ffffff", "#f4f4f5", "#111113", "#ff822e"],
-    defaultBrand: "#ff822e",
+    swatches: ["#ffffff", "#f4f4f5", "#111113", "#138257"],
+    defaultBrand: "#138257",
     container: "max-w-6xl",
     preview: "/themes/classic.jpg",
     credit: null,

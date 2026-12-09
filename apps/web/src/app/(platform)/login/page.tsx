@@ -2,7 +2,6 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
-import { Lock, Mail } from "lucide-react";
 import type { AuthTokensResponse } from "@vendors/shared-types";
 import { useAuthHoneypot } from "@/components/auth-honeypot";
 import { apiFetch } from "@/lib/api";
@@ -14,12 +13,11 @@ import {
 } from "@/lib/auth-redirect";
 import { useAuthTransition } from "@/stores/auth-transition";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/input";
-import { InputWithIcon } from "@/components/ui/input-with-icon";
+import { Input, Label } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { TextLink } from "@/components/ui/text-link";
-import { SettingsCard } from "@/components/ui/settings-card";
-import { AuthSplitLayout } from "@/components/auth-split";
+import { AuthDivider, AuthSplitLayout } from "@/components/auth-split";
+import { AuthMobileWelcome } from "@/components/auth-mobile-welcome";
 import { GoogleContinueButton } from "@/components/google-button";
 import { useToast } from "@/components/ui/toast";
 import { ApiClientError } from "@/lib/api";
@@ -38,7 +36,7 @@ function LoginForm() {
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [emailMode, setEmailMode] = useState(false);
+  const [showForm, setShowForm] = useState(searchParams.get("form") === "1");
   const honeypot = useAuthHoneypot();
 
   const returnTo =
@@ -50,10 +48,6 @@ function LoginForm() {
   useEffect(() => {
     if (googleError) toast({ title: "Google sign-in", description: googleError, tone: "danger" });
   }, [googleError, toast]);
-
-  useEffect(() => {
-    if (prefillEmail) setEmailMode(true);
-  }, [prefillEmail]);
 
   // Already signed in → leave /login for the dashboard (or returnTo).
   useEffect(() => {
@@ -101,84 +95,59 @@ function LoginForm() {
   }
 
   return (
+    <>
+    {!showForm ? (
+      <AuthMobileWelcome
+        onLogin={() => setShowForm(true)}
+        getStartedHref="/signup?start=1"
+      />
+    ) : null}
+    <div className={showForm ? "block" : "hidden lg:block"}>
     <AuthSplitLayout
       title="Log in"
       subtitle="Welcome back. Pick up where you left off."
     >
-      {!emailMode ? (
-        <div className="space-y-4">
-          {googleError && <p className="text-sm text-danger">{googleError}</p>}
-          <GoogleContinueButton returnTo={returnTo} />
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-12 w-full gap-2"
-            onClick={() => setEmailMode(true)}
-          >
-            <Mail className="h-4 w-4" />
-            Continue with email
+      <div className="space-y-5">
+        {googleError && <p role="alert" className="rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">{googleError}</p>}
+        <GoogleContinueButton returnTo={returnTo} className="h-12 rounded-xl" />
+        <AuthDivider />
+        <form onSubmit={onSubmit} className="space-y-5">
+          <Label>
+            <span className="text-sm font-semibold">Email</span>
+            <Input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className="h-12 rounded-xl text-base"
+              placeholder="you@example.com"
+              defaultValue={prefillEmail}
+            />
+          </Label>
+          <Label>
+            <span className="text-sm font-semibold">Password</span>
+            <PasswordInput
+              name="password"
+              required
+              placeholder="Your password"
+              autoComplete="current-password"
+              className="rounded-xl text-base"
+            />
+          </Label>
+          {honeypot.field}
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          <div className="flex justify-end text-sm"><TextLink href="/forgot-password">Forgot password?</TextLink></div>
+          <Button type="submit" disabled={loading} className="h-12 w-full rounded-xl" size="lg">
+            {loading ? "Signing in…" : "Log in"}
           </Button>
-          <p className="text-center text-sm text-muted-foreground lg:text-left">
-            No account? <TextLink href="/signup">Sign up</TextLink>
-          </p>
-        </div>
-      ) : (
-        <SettingsCard title="Sign in with email">
-          <form onSubmit={onSubmit} className="space-y-5">
-            <Label>
-              <span className="text-sm font-medium">Email</span>
-              <InputWithIcon
-                icon={<Mail />}
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className="h-12"
-                placeholder="you@example.com"
-                defaultValue={prefillEmail}
-              />
-            </Label>
-            <Label>
-              <span className="text-sm font-medium">Password</span>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <PasswordInput
-                  name="password"
-                  required
-                  placeholder="Your password"
-                  autoComplete="current-password"
-                  className="pl-10"
-                />
-              </div>
-            </Label>
-            {honeypot.field}
-            {error && <p className="text-sm text-danger">{error}</p>}
-            <Button
-              type="submit"
-              disabled={loading}
-              className="h-12 w-full"
-              size="lg"
-            >
-              {loading ? "Signing in…" : "Log in"}
-            </Button>
-          </form>
-          <p className="text-right text-sm">
-            <TextLink href="/forgot-password">Forgot password?</TextLink>
-          </p>
-          <button
-            type="button"
-            onClick={() => setEmailMode(false)}
-            className="w-full text-center text-sm text-muted-foreground transition hover:text-foreground"
-          >
-            Other sign-in options
-          </button>
-          <p className="text-center text-sm text-muted-foreground lg:text-left">
-            No account? <TextLink href="/signup">Sign up</TextLink>
-          </p>
-        </SettingsCard>
-      )}
+        </form>
+        <p className="text-center text-sm text-muted-foreground">
+          Don’t have an account? <TextLink href="/signup">Sign up</TextLink>
+        </p>
+      </div>
     </AuthSplitLayout>
+    </div>
+    </>
   );
 }
 

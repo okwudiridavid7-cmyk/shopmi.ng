@@ -30,7 +30,7 @@ function p(html: string) {
 function ctaButton(href: string, label: string): string {
   const safeHref = escapeHtml(href);
   const safeLabel = escapeHtml(label);
-  const accent = "#ff822e";
+  const accent = "#138257";
   const accentFill = `linear-gradient(${accent},${accent})`;
   return `<p style="margin:24px 0 8px;">
     <a href="${safeHref}" class="btn-primary" style="display:inline-block;padding:12px 22px;border-radius:999px;background-color:${accent} !important;background-image:${accentFill} !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff;font-family:'Montserrat',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;text-decoration:none;border:1px solid ${accent};">

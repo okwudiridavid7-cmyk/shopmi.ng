@@ -4,7 +4,7 @@ import {
   applyOrderChargeFailed,
   applyRefundEvent,
 } from "../services/orders";
-import { fulfillDomainPayment, PAYMENT_PREFIX } from "../services/domains";
+import { failDomainPayment, fulfillDomainPayment, PAYMENT_PREFIX } from "../services/domains";
 import { chargeFromEvent, verifyPaystackSignature } from "../services/paystack";
 import { applyPlanCharge, PLAN_PAYMENT_PREFIX } from "../services/planBilling";
 
@@ -54,7 +54,11 @@ paystackRouter.post("/webhook", raw({ type: "application/json", limit: "256kb" }
       }
       case "charge.failed": {
         const charge = chargeFromEvent(event.data);
-        if (charge && charge.reference.startsWith("ord_")) await applyOrderChargeFailed(charge.reference);
+        if (charge?.reference.startsWith(PAYMENT_PREFIX)) {
+          await failDomainPayment(charge.reference);
+        } else if (charge && charge.reference.startsWith("ord_")) {
+          await applyOrderChargeFailed(charge.reference);
+        }
         break;
       }
       case "refund.processed":

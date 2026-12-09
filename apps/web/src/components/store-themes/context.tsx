@@ -11,7 +11,7 @@ type StoreThemeContextValue = {
 
 const StoreThemeContext = createContext<StoreThemeContextValue>({
   id: "classic",
-  brand: "#ff822e",
+  brand: "#138257",
 });
 
 export const StoreThemeProvider = StoreThemeContext.Provider;

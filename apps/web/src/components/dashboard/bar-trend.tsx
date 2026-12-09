@@ -40,7 +40,7 @@ const compact = new Intl.NumberFormat("en", {
 });
 
 /**
- * Ink bars; the hovered (or most recent non-zero) bar is orange.
+ * Ink bars; the hovered (or most recent non-zero) bar uses the brand accent.
  * Fills its parent, which must be positioned and have a height.
  */
 export function BarTrend({

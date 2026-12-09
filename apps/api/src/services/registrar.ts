@@ -47,13 +47,13 @@ export class RegistrarError extends Error {}
 
 // ---- GO54 (WhoGoHost) Domains Reseller API ---------------------------------
 
-/** base64(hex HMAC-SHA256(apiKey, key = "email:yy-mm-dd HH" in UTC)), matching the PHP reference. */
+/** GO54's PHP reference uses the API key as the HMAC message and email/hour as the HMAC key. */
 function go54Token(email: string, apiKey: string, now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const stamp = `${String(now.getUTCFullYear()).slice(2)}-${pad(now.getUTCMonth() + 1)}-${pad(
     now.getUTCDate()
   )} ${pad(now.getUTCHours())}`;
-  const hex = crypto.createHmac("sha256", `${email}:${stamp}`).update(apiKey).digest("hex");
+  const hex = crypto.createHmac("sha256", apiKey).update(`${email}:${stamp}`).digest("hex");
   return Buffer.from(hex).toString("base64");
 }
 

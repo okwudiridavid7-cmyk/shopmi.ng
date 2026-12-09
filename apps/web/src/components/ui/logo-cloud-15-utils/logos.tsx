@@ -14,7 +14,7 @@ export function ShopLogoMark({ className, ...props }: LogoProps) {
       className={cn("h-8 w-auto text-foreground", className)}
       {...props}
     >
-      <rect width="32" height="32" rx="8" fill="#ff822e" />
+      <rect width="32" height="32" rx="8" fill="#138257" />
       <path
         d="M10 11.5c0-1.4 1.2-2.5 2.8-2.5h6.4c1.6 0 2.8 1.1 2.8 2.5v1.2c0 1.4-1.2 2.5-2.8 2.5h-3.6c-1.6 0-2.8 1.1-2.8 2.5v1.2c0 1.4 1.2 2.5 2.8 2.5h6.4c1.6 0 2.8-1.1 2.8-2.5"
         stroke="white"

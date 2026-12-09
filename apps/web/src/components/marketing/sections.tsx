@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 /** Glow colour per theme. Runway's own accent is near-black, so it gets a light stone glow on the dark band. */
 const THEME_GLOW: Record<string, string> = {
-  classic: "#ff822e",
+  classic: "#138257",
   mono: "#155dfc",
   runway: "#d6cfc4",
   atelier: "#c08a5f",

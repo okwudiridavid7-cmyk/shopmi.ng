@@ -156,8 +156,8 @@ export async function brandedEmailShell(inner: string): Promise<{
   // Email clients can't reliably swap logos by theme - lock light logo on white.
   const logoUrl = `${safeWeb}/brand/logo-light.png`;
   const headerBg = "#ffffff";
-  const accent = "#ff822e";
-  const linkColor = "#c2410c";
+  const accent = "#138257";
+  const linkColor = "#116d4a";
   // background-image solid fills resist Apple Mail dark-mode color inversion.
   const accentFill = `linear-gradient(${accent},${accent})`;
   const whiteFill = "linear-gradient(#ffffff,#ffffff)";
@@ -187,7 +187,7 @@ export async function brandedEmailShell(inner: string): Promise<{
      * 6) color-scheme: light only on .persist - opt that subtree out of dark
      *
      * Locked classes (same in light + dark):
-     *   .btn-primary   orange CTA, white label
+     *   .btn-primary   green CTA, white label
      *   .btn-learn     white button, dark label
      *   .promo-headline white text on image card
      *   .email-header  white bar + light logo

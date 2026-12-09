@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AppProviders } from "@/components/app-providers";
 import { ToastProvider } from "@/components/ui/toast";
 import { Walkthrough } from "@/components/walkthrough";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { getPalette } from "@/lib/marketing-data";
 import { paletteCss } from "@/lib/palette";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -79,6 +80,7 @@ export default async function RootLayout({
         <ThemeProvider>
           <AppProviders>
             <ToastProvider>
+              <NavigationProgress />
               {children}
               <Walkthrough />
             </ToastProvider>

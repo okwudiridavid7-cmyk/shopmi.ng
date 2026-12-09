@@ -111,7 +111,15 @@ const nextConfig = {
       "framer-motion",
       "motion",
       "@tanstack/react-query",
+      "d3",
+      "gsap",
     ],
+    // Reuse RSC payloads on client navigations so dashboard/marketing clicks
+    // do not wait on a full refetch every time.
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
   },
 };
 

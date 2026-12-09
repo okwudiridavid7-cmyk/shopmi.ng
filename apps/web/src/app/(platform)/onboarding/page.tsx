@@ -159,7 +159,7 @@ function OnboardingInner() {
     mode: "upload" | "generate" | null;
   }>({
     initials: "",
-    color: "#ff822e",
+    color: "#138257",
     url: "",
     file: null,
     mode: null,

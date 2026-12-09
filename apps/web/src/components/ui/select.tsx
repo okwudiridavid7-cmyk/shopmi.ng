@@ -28,8 +28,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           className={cn(
-            "ui-select w-full appearance-none rounded-lg border border-border bg-card py-2.5 text-sm text-foreground outline-none transition",
-            "focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+            "ui-select w-full appearance-none rounded-xl border border-border bg-card py-3 text-sm text-foreground outline-none transition",
+            "focus-visible:border-accent-strong focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60",
             icon ? "pl-10 pr-11" : "pl-3.5 pr-11",
             className
           )}

@@ -55,7 +55,7 @@ export function AuthSplitLayout({
           intensity={0.45}
           noise={0.2}
           shape="corners"
-          colors={["#FFFFFF", "#16A36A", "#16A36A", "#FFFFFF"]}
+          colors={["#FFFFFF", "#138257", "#138257", "#FFFFFF"]}
           colorBack="#00000000"
           className="absolute inset-0 bg-zinc-950"
         />
@@ -79,16 +79,16 @@ export function AuthSplitLayout({
       </div>
 
       <div className="flex flex-1 flex-col justify-center bg-background px-5 py-10 sm:px-8 sm:py-12">
-        <div className="mx-auto w-full max-w-[24rem] space-y-6">
+        <div className="mx-auto w-full max-w-[32rem] space-y-7">
           <div className="flex justify-center lg:hidden">
             <BrandMark href="/" className="justify-center [&_img]:mx-auto" />
           </div>
-          <div className="space-y-2 text-center lg:text-left">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <div className="space-y-2 text-center">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               {title}
             </h1>
             {subtitle ? (
-              <p className="text-sm leading-relaxed text-muted-foreground">
+              <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
                 {subtitle}
               </p>
             ) : null}
@@ -96,6 +96,16 @@ export function AuthSplitLayout({
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function AuthDivider({ label = "or continue with email" }: { label?: string }) {
+  return (
+    <div className="flex items-center gap-4 py-1 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground" aria-hidden="true">
+      <span className="h-px flex-1 bg-border" />
+      <span>{label}</span>
+      <span className="h-px flex-1 bg-border" />
     </div>
   );
 }

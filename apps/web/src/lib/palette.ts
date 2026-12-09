@@ -1,7 +1,7 @@
 /* Platform colour palettes. Pure functions so the root layout (server) and the admin editor (client) share them. */
 
 export type PaletteColors = {
-  /** Dark brand surface: dashboard sidebar, highlight cards, chart bars. */
+  /** Main brand surface: dashboard sidebar, highlight cards, chart bars. */
   primary: string;
   /** Soft background tint: dashboard canvas, muted sections. */
   secondary: string;
@@ -11,7 +11,7 @@ export type PaletteColors = {
   accent: string;
 };
 
-export type PalettePresetId = "tangerine" | "forest" | "ocean" | "crimson" | "burgundy" | "sunflower";
+export type PalettePresetId = "shopmi" | "tangerine" | "forest" | "ocean" | "crimson" | "burgundy" | "sunflower";
 
 export type Palette = PaletteColors & { preset: PalettePresetId | "custom" };
 
@@ -24,9 +24,15 @@ export type PalettePreset = {
 
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
+    id: "shopmi",
+    name: "Shopmi Green",
+    description: "Shopmi green with a fresh lime highlight and soft neutrals.",
+    colors: { primary: "#138257", secondary: "#f1f6f1", text: "#10241a", accent: "#b8df65" },
+  },
+  {
     id: "tangerine",
     name: "Tangerine",
-    description: "The Shopmi.ng default. Warm ink with brand orange.",
+    description: "Warm ink with the previous orange brand accent.",
     colors: { primary: "#1c1714", secondary: "#f4f3f1", text: "#111113", accent: "#ff822e" },
   },
   {
@@ -61,7 +67,22 @@ export const PALETTE_PRESETS: PalettePreset[] = [
   },
 ];
 
-export const DEFAULT_PALETTE: Palette = { preset: "tangerine", ...PALETTE_PRESETS[0]!.colors };
+export const DEFAULT_PALETTE: Palette = { preset: "shopmi", ...PALETTE_PRESETS[0]!.colors };
+
+const LEGACY_DEFAULT_PALETTES: PaletteColors[] = [
+  {
+    primary: "#1c1714",
+    secondary: "#f4f4f2",
+    text: "#111113",
+    accent: "#138257",
+  },
+  {
+    primary: "#1c1714",
+    secondary: "#f4f3f1",
+    text: "#111113",
+    accent: "#ff822e",
+  },
+];
 
 export const PALETTE_SETTING_KEY = "platform_palette";
 
@@ -86,6 +107,11 @@ export function parsePalette(raw: unknown): Palette | null {
   const o = obj as Record<string, unknown>;
   if (!FIELDS.every((f) => isHex(o[f]))) return null;
   const colors = Object.fromEntries(FIELDS.map((f) => [f, (o[f] as string).toLowerCase()])) as PaletteColors;
+  // Existing installs may have persisted the old default. Migrate that exact palette
+  // to the new brand default while preserving deliberate custom palette choices.
+  if (LEGACY_DEFAULT_PALETTES.some((legacy) => FIELDS.every((f) => colors[f] === legacy[f]))) {
+    return DEFAULT_PALETTE;
+  }
   return { preset: matchPreset(colors), ...colors };
 }
 
@@ -219,7 +245,7 @@ function block(selector: string, vars: Record<string, string>): string {
 
 /** CSS variable overrides for the whole site. Empty for the default palette, so globals.css stays in charge. */
 export function paletteCss(palette: Palette | null): string {
-  if (!palette || matchPreset(palette) === "tangerine") return "";
+  if (!palette || matchPreset(palette) === "shopmi") return "";
   const d = derivePalette(palette);
   const lightShell = SHELLS.map((s) => `[data-shell="${s}"]`).join(",");
   const darkShell = SHELLS.flatMap((s) => [`.dark[data-shell="${s}"]`, `.dark [data-shell="${s}"]`]).join(",");

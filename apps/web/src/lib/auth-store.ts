@@ -36,8 +36,11 @@ export function subscribeAuth(listener: AuthListener) {
 }
 
 export async function refreshAuth(): Promise<UserPublic | null> {
-  loading = true;
-  updateSnapshot();
+  const firstLoad = loading && !user;
+  if (firstLoad) {
+    loading = true;
+    updateSnapshot();
+  }
   try {
     const res = await apiFetch<{ user: UserPublic }>("/api/auth/me");
     user = res.user;

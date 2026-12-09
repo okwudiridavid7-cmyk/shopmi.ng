@@ -159,7 +159,7 @@ export function LogoBuilder({
               className="h-10 w-14 cursor-pointer p-1"
             />
             <Input
-              placeholder="#1a5f4a"
+              placeholder="#138257"
               value={value.color}
               onChange={(e) =>
                 onChange({ ...value, color: e.target.value })

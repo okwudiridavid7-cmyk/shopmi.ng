@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { SiteHeader, MobileMarketplaceSearch } from "./site-header";
 import { PlatformFooter } from "./footers";
 import { FaviconSync } from "@/components/favicon-sync";
@@ -28,8 +29,40 @@ const AUTH_PREFIXES = [
 ];
 
 /** Marketplace / auth / dashboard shell - never used for shop storefronts. */
+const WARM_ROUTES = [
+  "/explore",
+  "/login",
+  "/signup",
+  "/onboarding",
+  "/pricing",
+  "/buyers",
+  "/sellers",
+  "/contact",
+];
+
 export function PlatformShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback
+      : (cb: () => void) => window.setTimeout(cb, 200);
+    const id = idle(() => {
+      for (const href of WARM_ROUTES) {
+        if (href !== pathname) router.prefetch(href);
+      }
+    });
+    return () => {
+      if (typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(id as number);
+      } else {
+        window.clearTimeout(id as number);
+      }
+    };
+  }, [pathname, router]);
+  // Private design previews render without the marketplace chrome.
+  if (pathname === "/preview/homepage") return <>{children}</>;
   const mode = dashboardMode(pathname);
   const isDashboard = mode != null;
   const isAuth = AUTH_PREFIXES.some(

@@ -63,7 +63,7 @@ function parseTicker(raw: string | null): {
 tenantsRouter.get("/config", async (_req, res, next) => {
   try {
     const body = await cached(CACHE_KEYS.tenantsConfig, 120, loadPublicConfig);
-    setPublicCache(res, 30);
+    setPublicCache(res, 120);
     return res.json(body);
   } catch (err) {
     return next(err);

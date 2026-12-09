@@ -322,10 +322,10 @@ export default function AdminAppearancePage() {
                 Discard changes
               </Button>
             ) : null}
-            {preset !== "tangerine" ? (
+            {preset !== "shopmi" ? (
               <Button variant="outline" onClick={() => setDraft(colorsOf(DEFAULT_PALETTE))} disabled={busy}>
                 <RotateCcw className="h-4 w-4" aria-hidden />
-                Reset to Tangerine
+                Reset to Shopmi Green
               </Button>
             ) : null}
           </div>

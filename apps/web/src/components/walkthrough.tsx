@@ -1,134 +1,200 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Tour, type TourStep } from "@/components/ui/product-tour";
 
-const STORAGE_KEY = "vendors-walkthrough-done";
+const GENERIC_STORAGE_KEY = "vendors-walkthrough-done";
+const PENDING_KEY = "vendors-walkthrough-pending";
+const REPLAY_EVENT = "vendors:replay-dashboard-tour";
 
-const STEPS = [
+const STEPS: TourStep[] = [
   {
-    id: "nav-marketplace",
+    target: '[data-tour="nav-marketplace"]',
     title: "Browse the marketplace",
-    body: "Filter products by category, brand, price, and location.",
+    content: "Filter products by category, brand, price, and location.",
   },
   {
-    id: "nav-sell",
+    target: '[data-tour="nav-sell"]',
     title: "Open a shop",
-    body: "Set up your account, shop, and first product in a few steps.",
+    content: "Set up your account, shop, and first product in a few steps.",
   },
   {
-    id: "nav-buyer",
+    target: '[data-tour="nav-buyer"]',
     title: "Track orders",
-    body: "Buyer dashboard holds order history, invoices, and favorites.",
+    content: "Your buyer dashboard holds order history, invoices, and favorites.",
   },
-] as const;
+];
 
-const BUYER_STEPS = [
-  { id: "buyer-nav", title: "Your buyer workspace", body: "Open your orders, saved favorites, and account details from the sidebar." },
-  { id: "buyer-main", title: "Keep track of your purchases", body: "Your dashboard brings order updates and recent activity together." },
-  { id: "marketplace-link", title: "Back to the marketplace", body: "Browse shops and discover products whenever you’re ready." },
-] as const;
+const BUYER_STEPS: TourStep[] = [
+  {
+    target: '[data-tour="buyer-nav"]',
+    title: "Your buyer workspace",
+    content: "Open your orders, saved favorites, and account details from the sidebar.",
+    placement: "right",
+  },
+  {
+    target: '[data-tour="buyer-overview"]',
+    title: "Keep track of your purchases",
+    content: "Your dashboard brings spending, order updates, and recent activity together.",
+    placement: "top",
+  },
+  {
+    target: '[data-tour="marketplace-link"]',
+    title: "Back to the marketplace",
+    content: "Browse shops and discover products whenever you’re ready.",
+    placement: "bottom",
+  },
+];
 
-const SELLER_STEPS = [
-  { id: "seller-nav", title: "Your seller workspace", body: "Manage products, orders, your storefront, and business settings from the sidebar." },
-  { id: "seller-setup", title: "Complete setup in any order", body: "Choose a setup step, finish it, and return for the remaining tasks later." },
-  { id: "marketplace-link", title: "Visit the marketplace", body: "See your storefront in the same place your customers shop." },
-] as const;
+const SELLER_STEPS: TourStep[] = [
+  {
+    target: '[data-tour="seller-nav"]',
+    title: "Your seller workspace",
+    content: "Manage products, orders, your storefront, and business settings from the sidebar.",
+    placement: "right",
+  },
+  {
+    target: '[data-tour="seller-overview"]',
+    title: "Your shop at a glance",
+    content: "See today’s sales, orders, live products, and plan status here.",
+    placement: "bottom",
+  },
+  {
+    target: '[data-tour="seller-setup"]',
+    title: "Get your shop ready",
+    content: "Complete your shop details, business information, branding, and first product here. You can return to unfinished steps anytime.",
+    placement: "bottom",
+  },
+  {
+    target: '[data-tour="marketplace-link"]',
+    title: "Visit the marketplace",
+    content: "See your storefront in the same place your customers shop.",
+    placement: "bottom",
+  },
+];
+
+function dashboardMode(pathname: string): "buyer" | "seller" | null {
+  if (pathname.startsWith("/seller")) return "seller";
+  if (pathname.startsWith("/buyer")) return "buyer";
+  return null;
+}
+
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function readPendingStorage(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The tour remains available when browser storage is disabled.
+  }
+}
 
 export function Walkthrough() {
   const pathname = usePathname();
+  const mode = dashboardMode(pathname);
   const [step, setStep] = useState(0);
   const [active, setActive] = useState(false);
-  const [rect, setRect] = useState<DOMRect | null>(null);
-  const steps = pathname.startsWith("/seller") ? SELLER_STEPS : pathname.startsWith("/buyer") ? BUYER_STEPS : STEPS;
+  const [mobile, setMobile] = useState(false);
+  const steps = useMemo(() => {
+    const dashboardSteps = mode === "seller" ? SELLER_STEPS : mode === "buyer" ? BUYER_STEPS : null;
+    if (!dashboardSteps) return STEPS;
+    if (!mobile) return dashboardSteps;
+    return dashboardSteps.map((tourStep, index) => index === 0
+      ? { ...tourStep, target: '[data-tour="dashboard-menu"]', placement: "bottom" as const }
+      : tourStep);
+  }, [mode, mobile]);
+  const storageKey = mode ? `vendors-${mode}-walkthrough-done` : GENERIC_STORAGE_KEY;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    const updateViewport = () => setMobile(window.innerWidth < 1024);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fromCongrats = params.get("walkthrough") === "1";
-    if (
-      !sessionStorage.getItem("vendors-walkthrough-pending") &&
-      !fromCongrats
-    ) {
-      return;
-    }
+    if (readStorage(storageKey) && params.get("replay") !== "1") return;
+    if (!readPendingStorage() && !fromCongrats) return;
     if (fromCongrats) {
-      sessionStorage.setItem("vendors-walkthrough-pending", "1");
+      try {
+        sessionStorage.setItem(PENDING_KEY, "1");
+      } catch {
+        // The query parameter still starts this walkthrough when storage is disabled.
+      }
     }
+    setStep(0);
     setActive(true);
-  }, [pathname]);
+  }, [pathname, storageKey]);
 
   useEffect(() => {
-    if (!active) return;
-    const targetId = steps[step]?.id;
-    if (!targetId) return;
-    const el = document.querySelector(`[data-tour="${targetId}"]`);
-    if (el) {
-      setRect(el.getBoundingClientRect());
-      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!mode) return;
+    const onReplay = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode?: string }>).detail;
+      if (detail?.mode !== mode) return;
+      setStep(0);
+      setActive(true);
+    };
+    window.addEventListener(REPLAY_EVENT, onReplay);
+    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
+  }, [mode]);
+
+  const finish = useCallback(() => {
+    writeStorage(storageKey, "1");
+    try {
+      sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      // The local completion flag still records the finished walkthrough.
     }
-  }, [active, step, steps]);
-
-  function finish() {
-    localStorage.setItem(STORAGE_KEY, "1");
-    sessionStorage.removeItem("vendors-walkthrough-pending");
     setActive(false);
-  }
-
-  if (!active || !steps[step]) return null;
-
-  const current = steps[step];
-  const pad = 8;
+  }, [storageKey]);
 
   return (
-    <div className="fixed inset-0 z-[60]">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" />
-      {rect && (
-        <div
-          className="pointer-events-none absolute rounded-md ring-2 ring-accent"
-          style={{
-            top: rect.top - pad,
-            left: rect.left - pad,
-            width: rect.width + pad * 2,
-            height: rect.height + pad * 2,
-            boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
-          }}
-        />
-      )}
-      <div className="absolute bottom-8 left-1/2 w-[min(420px,92vw)] -translate-x-1/2 rounded-lg border border-border bg-card p-token-5 shadow-lg">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">
-          Tip {step + 1} / {steps.length}
-        </p>
-        <h2 className="mt-1 font-display text-xl">{current.title}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{current.body}</p>
-        <div className="mt-4 flex justify-between gap-2">
-          <button
-            type="button"
-            onClick={finish}
-            className="text-sm text-muted-foreground transition hover:text-foreground"
-          >
-            Skip
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (step >= steps.length - 1) finish();
-              else setStep((s) => s + 1);
-            }}
-            className="rounded-md bg-accent-strong px-4 py-2 text-sm text-accent-foreground"
-          >
-            {step >= steps.length - 1 ? "Done" : "Next"}
-          </button>
-        </div>
-      </div>
-    </div>
+    <Tour
+      steps={steps}
+      open={active}
+      onOpenChange={setActive}
+      index={step}
+      onIndexChange={setStep}
+      onFinish={finish}
+      onSkip={finish}
+    />
   );
 }
 
-/** Call after signup/onboarding success to show walkthrough once. */
+/** Call after signup/onboarding success to show the right dashboard tour once. */
 export function markWalkthroughPending() {
   if (typeof window === "undefined") return;
-  if (localStorage.getItem(STORAGE_KEY)) return;
-  sessionStorage.setItem("vendors-walkthrough-pending", "1");
+  try {
+    sessionStorage.setItem(PENDING_KEY, "1");
+  } catch {
+    // The dashboard navbar replay control remains available without storage.
+  }
+}
+
+export function replayDashboardTour(mode: "buyer" | "seller") {
+  if (typeof window === "undefined") return;
+  const dashboardPath = `/${mode}`;
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (currentPath !== dashboardPath) {
+    window.location.assign(`${dashboardPath}?walkthrough=1&replay=1`);
+    return;
+  }
+  window.dispatchEvent(new CustomEvent(REPLAY_EVENT, { detail: { mode } }));
 }

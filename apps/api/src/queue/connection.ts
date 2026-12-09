@@ -17,6 +17,8 @@ export function getRedisConnection(): IORedis {
   if (!connection) {
     connection = new IORedis(env.redisUrl, {
       maxRetriesPerRequest: null,
+      connectTimeout: 1500,
+      enableOfflineQueue: true,
     });
   }
   return connection;

@@ -1,18 +1,15 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useEffect, useState } from "react";
-import { Mail, User, Phone } from "lucide-react";
+import { FormEvent, Suspense, useState } from "react";
 import { useAuthHoneypot } from "@/components/auth-honeypot";
 import { apiFetch } from "@/lib/api";
 import { safeReturnTo } from "@/lib/auth-redirect";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/input";
-import { InputWithIcon } from "@/components/ui/input-with-icon";
+import { Input, Label } from "@/components/ui/input";
 import { PasswordStrengthField } from "@/components/ui/password-strength";
 import { TextLink } from "@/components/ui/text-link";
-import { SettingsCard } from "@/components/ui/settings-card";
-import { AuthSplitLayout } from "@/components/auth-split";
+import { AuthDivider, AuthSplitLayout } from "@/components/auth-split";
 import { GoogleContinueButton } from "@/components/google-button";
 import { useToast } from "@/components/ui/toast";
 
@@ -22,16 +19,11 @@ function SignupAccountForm() {
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [emailMode, setEmailMode] = useState(false);
   const wantsSeller = searchParams.get("role") === "seller";
   const returnTo = safeReturnTo(searchParams.get("returnTo")) ?? (wantsSeller ? "/seller" : "/buyer");
   const prefillEmail = (searchParams.get("email") ?? "").trim();
   const [password, setPassword] = useState("");
   const honeypot = useAuthHoneypot();
-
-  useEffect(() => {
-    if (prefillEmail) setEmailMode(true);
-  }, [prefillEmail]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,49 +58,30 @@ function SignupAccountForm() {
       title={wantsSeller ? "Create your seller account" : "Create your buyer account"}
       subtitle={wantsSeller ? "Set up your account now. You can build your shop from your dashboard." : "Save favourites, track orders and check out faster."}
     >
-      {!emailMode ? (
-        <div className="space-y-4">
-          <GoogleContinueButton role={wantsSeller ? "seller" : "buyer"} returnTo={returnTo} />
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-12 w-full gap-2"
-            onClick={() => setEmailMode(true)}
-          >
-            <Mail className="h-4 w-4" />
-            Continue with email
-          </Button>
-          <p className="text-center text-sm text-muted-foreground lg:text-left">
-            {wantsSeller ? "Creating a buyer account?" : "Selling instead?"}{" "}
-            <TextLink href={wantsSeller ? "/signup/account?role=buyer" : "/signup/account?role=seller"}>{wantsSeller ? "Sign up as a buyer" : "Open a shop"}</TextLink>
-          </p>
-        </div>
-      ) : (
-        <SettingsCard title="Continue with email">
-          <form onSubmit={onSubmit} className="space-y-5">
+      <div className="space-y-5">
+        <GoogleContinueButton role={wantsSeller ? "seller" : "buyer"} returnTo={returnTo} className="h-12 rounded-xl" />
+        <AuthDivider />
+        <form onSubmit={onSubmit} className="space-y-4">
             <Label>
-              <span className="text-sm font-medium">Full name</span>
-              <InputWithIcon
-                icon={<User />}
+              <span className="text-sm font-semibold">Full name</span>
+              <Input
                 name="name"
                 type="text"
                 required
                 autoComplete="name"
                 placeholder="Ada Okonkwo"
-                className="h-12"
+                className="h-12 rounded-xl text-base"
               />
             </Label>
             <Label>
-              <span className="text-sm font-medium">Email</span>
-              <InputWithIcon
-                icon={<Mail />}
+              <span className="text-sm font-semibold">Email</span>
+              <Input
                 placeholder="you@example.com"
                 name="email"
                 type="email"
                 required
                 autoComplete="email"
-                className="h-12"
+                className="h-12 rounded-xl text-base"
                 defaultValue={prefillEmail}
               />
             </Label>
@@ -119,9 +92,9 @@ function SignupAccountForm() {
               minLength={8}
               label="New password"
             />
-            <Label><span className="text-sm font-medium">Phone <span className="text-muted-foreground">(optional)</span></span><InputWithIcon icon={<Phone />} name="phone" type="tel" autoComplete="tel" placeholder="+234 800 000 0000" className="h-12" /></Label>
+            <Label><span className="text-sm font-semibold">Phone <span className="font-normal text-muted-foreground">(optional)</span></span><Input name="phone" type="tel" autoComplete="tel" placeholder="+234 800 000 0000" className="h-12 rounded-xl text-base" /></Label>
             {honeypot.field}
-            {error && <p className="text-sm text-danger">{error}</p>}
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <Button
               type="submit"
               disabled={loading}
@@ -130,20 +103,13 @@ function SignupAccountForm() {
             >
               {loading ? "Creating…" : "Sign up"}
             </Button>
-          </form>
-          <button
-            type="button"
-            onClick={() => setEmailMode(false)}
-            className="mt-4 w-full text-center text-sm text-muted-foreground transition hover:text-foreground"
-          >
-            Other sign-up options
-          </button>
-          <p className="mt-3 text-center text-sm text-muted-foreground lg:text-left">
+        </form>
+          <p className="text-center text-sm text-muted-foreground">
             {wantsSeller ? "Creating a buyer account?" : "Selling instead?"}{" "}
             <TextLink href={wantsSeller ? "/signup/account?role=buyer" : "/signup/account?role=seller"}>{wantsSeller ? "Sign up as a buyer" : "Open a shop"}</TextLink>
           </p>
-        </SettingsCard>
-      )}
+          <p className="text-center text-sm text-muted-foreground">Already have an account? <TextLink href="/login">Log in</TextLink></p>
+      </div>
     </AuthSplitLayout>
   );
 }

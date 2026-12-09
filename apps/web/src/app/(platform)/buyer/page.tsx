@@ -83,6 +83,7 @@ export default function BuyerDashboardPage() {
   return (
     <div className="space-y-6" data-stagger>
       <AdminHero
+        tourTarget="buyer-overview"
         firstName={firstName}
         subtitle="Here's your shopping activity across Shopmi.ng."
         badges={[

@@ -1,15 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ShoppingBag, Store } from "lucide-react";
+import { Suspense, useState } from "react";
 import { AuthSplitLayout } from "@/components/auth-split";
+import { AuthMobileWelcome } from "@/components/auth-mobile-welcome";
 import { TextLink } from "@/components/ui/text-link";
 import { useAppName } from "@/hooks/use-branding";
 import { cn } from "@/lib/utils";
 
-export default function SignupRolePage() {
+function SignupRolePage() {
   const appName = useAppName();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [showRoles, setShowRoles] = useState(searchParams.get("start") === "1");
   return (
+    <>
+    {!showRoles ? (
+      <AuthMobileWelcome
+        onLogin={() => router.push("/login?form=1")}
+        getStartedHref="/signup?start=1"
+        onGetStarted={() => setShowRoles(true)}
+      />
+    ) : null}
+    <div className={showRoles ? "block" : "hidden lg:block"}>
     <AuthSplitLayout
       title="I want to be a…"
       subtitle={`Choose how you’ll use ${appName}.`}
@@ -51,8 +66,18 @@ export default function SignupRolePage() {
         </Link>
       </div>
       <p className="text-center text-sm text-muted-foreground lg:text-left">
-        Already have an account? <TextLink href="/login">Log in</TextLink>
+        Already have an account? <TextLink href="/login?form=1">Log in</TextLink>
       </p>
     </AuthSplitLayout>
+    </div>
+    </>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="p-10 text-center text-sm text-muted-foreground">Loading…</div>}>
+      <SignupRolePage />
+    </Suspense>
   );
 }

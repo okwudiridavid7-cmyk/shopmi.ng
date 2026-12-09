@@ -7,7 +7,11 @@ import { invalidatePlatformSettings, settingValueError } from "../lib/platformSe
 
 async function afterSettingsWrite(): Promise<void> {
   invalidatePlatformSettings();
-  await invalidateCache(CACHE_KEYS.tenantsConfig, CACHE_KEYS.homepageBanners);
+  await invalidateCache(
+    CACHE_KEYS.tenantsConfig,
+    CACHE_KEYS.homepageBanners,
+    CACHE_KEYS.plans
+  );
 }
 
 /**

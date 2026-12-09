@@ -92,7 +92,7 @@ const LogoCloud = ({
           className="isolate -z-[1]"
           duration={BEAM_DURATION}
           size={BEAM_SIZE}
-          colorFrom="#ff822e"
+          colorFrom="#138257"
           colorTo="#ffaa40"
         />
 
@@ -105,9 +105,9 @@ const LogoCloud = ({
               ref={waveSpanRef}
               style={{
                 // Wave lives in the narrow 47–53% band of a 250%-wide gradient.
-                // Brand orange sweep synced to BorderBeam.
+                // Brand green sweep synced to BorderBeam.
                 backgroundImage:
-                  "linear-gradient(90deg, currentColor 0%, currentColor 45%, #ffaa40 47%, #ff822e 50%, #ffaa40 53%, currentColor 55%, currentColor 100%)",
+                  "linear-gradient(90deg, currentColor 0%, currentColor 45%, #56aa84 47%, #138257 50%, #56aa84 53%, currentColor 55%, currentColor 100%)",
                 backgroundSize: "250% 100%",
                 backgroundRepeat: "no-repeat",
                 backgroundClip: "text",

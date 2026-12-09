@@ -4,8 +4,8 @@ import { ImageResponse } from "next/og";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const ACCENT = "#ff822e";
-const ACCENT_STRONG = "#c2530a";
+const ACCENT = "#138257";
+const ACCENT_STRONG = "#138257";
 
 const publicDir = path.join(process.cwd(), "public");
 const fontDir = path.join(process.cwd(), "src/assets/fonts");
