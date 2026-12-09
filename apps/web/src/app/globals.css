@@ -649,3 +649,115 @@ html:not(.dark) [data-store-theme="pop"] {
   from { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
   to { transform: translate(-50%, -50%) scale(4); opacity: 0; }
 }
+
+/* Dashboard form fields — stacked labels, tall rounded inputs. */
+[data-shell="seller"] main .ui-field > span:first-child,
+[data-shell="buyer"] main .ui-field > span:first-child,
+[data-shell="admin"] main .ui-field > span:first-child {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-muted-foreground);
+}
+
+/*
+  Notched labels: when a Label's text span is directly followed by an outlined
+  control (or a wrapper holding one, like InputWithIcon / Select), the text sits
+  in a gap cut into the control's top border. Scoped to <main>, so the sidebar
+  and top bar are untouched. The label's background is split: the top half stays
+  transparent (shows whatever surface is behind the field) and the bottom half
+  matches the field fill, so the notch reads cleanly on cards and page canvas.
+*/
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:has(
+  > span:first-child + :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea, select),
+  > span:first-child + div > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea, select)
+) {
+  --field-fill: var(--color-card);
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:has(
+  > span:first-child + :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea, select),
+  > span:first-child + div > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea, select)
+) > span:first-child {
+  position: absolute;
+  top: 0;
+  left: 0.75rem;
+  z-index: 2;
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 0.25rem;
+  line-height: 1rem;
+  background: linear-gradient(to bottom, transparent 50%, var(--field-fill) 50%);
+  pointer-events: none;
+  transition: color 150ms ease;
+}
+
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field > span:first-child + :is(input, textarea, select, div) {
+  margin-top: 0;
+}
+
+/* Label follows the field's state. */
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:focus-within > span:first-child {
+  color: var(--color-accent-strong);
+}
+.dark :is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:focus-within > span:first-child {
+  color: var(--color-accent-on-dark);
+}
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:has([aria-invalid="true"]) > span:first-child {
+  color: var(--color-danger);
+}
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main .ui-field:has(:is(input, textarea, select):disabled) {
+  --field-fill: var(--color-muted);
+}
+
+/* Field states: green focus halo, red error outline, muted disabled fill. */
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]):focus-visible {
+  border-color: var(--color-accent-strong);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main :is(input, textarea, select)[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main :is(input, textarea, select)[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-danger-muted);
+}
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main :is(input, textarea, select):disabled {
+  background-color: var(--color-muted);
+  opacity: 1;
+  color: var(--color-muted-foreground);
+}
+
+/* Native checkboxes / radios pick up the brand green. */
+:is([data-shell="seller"], [data-shell="buyer"], [data-shell="admin"]) main input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--color-accent);
+}
+
+[data-shell="seller"] main :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+[data-shell="buyer"] main :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+[data-shell="admin"] main :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]) {
+  min-height: 3rem;
+  border-radius: 0.75rem;
+}
+
+[data-shell="seller"] main textarea,
+[data-shell="buyer"] main textarea,
+[data-shell="admin"] main textarea {
+  min-height: 6.5rem;
+}
+
+/* Keep mobile form controls at iOS's 16px zoom threshold across platform flows. */
+@media (max-width: 767px) {
+  [data-shell]:not([data-shell="shop"]) :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),
+    textarea,
+    select,
+    [contenteditable="true"]
+  ) {
+    font-size: 16px;
+  }
+}
